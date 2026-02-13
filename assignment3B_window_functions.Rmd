@@ -1,0 +1,39 @@
+---
+title: "Assignment 3B – Window Functions"
+author: "Joshua Henry"
+date: "2026-02-12"
+output: html_document
+---
+
+## Introduction
+
+This assignment demonstrates the use of window functions in R to calculate
+year-to-date averages and moving averages on time series data.
+
+## Data Collection
+
+We use daily stock prices for Apple (AAPL) and Microsoft (MSFT) starting
+from January 1, 2022.
+
+```{r}
+library(tidyquant)
+library(dplyr)
+library(lubridate)
+library(zoo)
+
+stocks <- tq_get(
+  c("AAPL", "MSFT"),
+  from = "2022-01-01",
+  to   = Sys.Date()
+)
+
+head(stocks)
+stocks_metrics <- stocks %>%
+  arrange(symbol, date) %>%
+  group_by(symbol) %>%
+  mutate(
+    ytd_avg = cummean(adjusted),
+    ma_6day = rollmean(adjusted, 6, fill = NA, align = "right")
+  )
+
+head(stocks_metrics)
